@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wandr — Travel Differently</title>
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sky:      #e8f4f8;
+      --teal:     #3a9bb5;
+      --teal-dk:  #2a7a91;
+      --sand:     #f5efe6;
+      --coral:    #f08060;
+      --coral-dk: #d4694a;
+      --ink:      #1e2d3d;
+      --muted:    #6b7f8e;
+      --white:    #ffffff;
+      --radius:   14px;
+      --shadow:   0 4px 24px rgba(30,45,61,.10);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--white);
+      line-height: 1.6;
+    }
+
+    /* ─── Utility ──────────────────────────────────────── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      text-decoration: none;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.15); }
+    .btn-primary   { background: var(--coral); color: var(--white); }
+    .btn-secondary { background: var(--white); color: var(--teal); border: 2px solid var(--teal); }
+    .btn-outline   { background: transparent; color: var(--white); border: 2px solid rgba(255,255,255,.7); }
+
+    section { padding: 100px 0; }
+
+    /* ─── Navbar ───────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,.06);
+      padding: 16px 0;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--teal);
+      text-decoration: none;
+      letter-spacing: -1px;
+    }
+    .logo span { color: var(--coral); }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 36px;
+    }
+    .nav-links a {
+      color: var(--ink);
+      text-decoration: none;
+      font-size: .95rem;
+      font-weight: 500;
+      transition: color .15s;
+    }
+    .nav-links a:hover { color: var(--teal); }
+
+    .nav-cta { display: flex; gap: 12px; align-items: center; }
+
+    /* ─── Hero ─────────────────────────────────────────── */
+    #hero {
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      background:
+        linear-gradient(160deg, rgba(58,155,181,.15) 0%, rgba(240,128,96,.08) 100%),
+        url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1600&q=80') center/cover no-repeat;
+      position: relative;
+    }
+    #hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(30,45,61,.55) 0%, rgba(30,45,61,.25) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      color: var(--white);
+      padding: 140px 0 80px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,.2);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 50px;
+      padding: 6px 18px;
+      font-size: .82rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .hero-content h1 {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+    .hero-content h1 em { font-style: normal; color: #ffd580; }
+
+    .hero-content p {
+      font-size: 1.15rem;
+      opacity: .9;
+      margin-bottom: 36px;
+      max-width: 480px;
+    }
+
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .hero-stats {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 40px;
+      margin-top: 64px;
+    }
+    .hero-stat strong { display: block; font-size: 1.8rem; font-weight: 800; color: var(--white); }
+    .hero-stat span   { font-size: .85rem; color: rgba(255,255,255,.75); }
+
+    /* ─── Logos / Trust Bar ─────────────────────────────── */
+    #trust {
+      padding: 48px 0;
+      background: var(--sand);
+      border-bottom: 1px solid rgba(0,0,0,.06);
+    }
+    .trust-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 48px;
+    }
+    .trust-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+    .trust-logos { display: flex; gap: 36px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .trust-logo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #b0bec5;
+      letter-spacing: -.5px;
+      opacity: .75;
+    }
+
+    /* ─── Video Section ─────────────────────────────────── */
+    #video { background: var(--sky); }
+    .section-tag {
+      display: inline-block;
+      color: var(--teal);
+      font-weight: 700;
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 500px;
+      margin-bottom: 48px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .video-frame {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      box-shadow: var(--shadow);
+      background: var(--ink);
+    }
+    .video-frame iframe {
+      width: 100%; height: 100%;
+      border: none;
+    }
+    .video-play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(58,155,181,.6), rgba(30,45,61,.6));
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .video-play-overlay:hover { opacity: .85; }
+    .play-btn {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,.25);
+    }
+    .play-btn svg { margin-left: 4px; }
+    .video-thumb {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-points { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+    .video-points li {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .point-icon {
+      flex-shrink: 0;
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: var(--teal);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .point-icon.coral { background: var(--coral); }
+    .point-icon.gold  { background: #e8a930; }
+    .point-text strong { display: block; font-weight: 700; margin-bottom: 2px; }
+    .point-text span   { font-size: .9rem; color: var(--muted); }
+
+    /* ─── Social Proof ──────────────────────────────────── */
+    #proof { background: var(--white); }
+
+    .proof-header { text-align: center; margin-bottom: 56px; }
+    .proof-header .section-sub { margin: 0 auto 0; }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .review-card {
+      background: var(--sand);
+      border-radius: var(--radius);
+      padding: 28px;
+      position: relative;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .review-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    .review-card.featured { background: var(--teal); color: var(--white); }
+    .review-card.featured .review-text { color: rgba(255,255,255,.9); }
+    .review-card.featured .review-name { color: var(--white); }
+    .review-card.featured .review-loc  { color: rgba(255,255,255,.65); }
+
+    .stars { color: #f5a623; font-size: 1rem; margin-bottom: 14px; letter-spacing: 2px; }
+    .review-card.featured .stars { color: #ffd580; }
+    .review-text { font-size: .95rem; line-height: 1.65; color: var(--ink); margin-bottom: 20px; }
+    .reviewer { display: flex; align-items: center; gap: 12px; }
+    .reviewer-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--teal);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      font-size: .9rem;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+    .review-card.featured .reviewer-avatar { background: rgba(255,255,255,.25); }
+    .review-name { font-weight: 700; font-size: .92rem; }
+    .review-loc  { font-size: .8rem; color: var(--muted); }
+
+    .proof-numbers {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(0,0,0,.08);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 56px;
+    }
+    .proof-num {
+      background: var(--sand);
+      padding: 36px 24px;
+      text-align: center;
+    }
+    .proof-num strong {
+      display: block;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--teal);
+      letter-spacing: -1px;
+    }
+    .proof-num span { font-size: .85rem; color: var(--muted); }
+
+    /* ─── Pricing ───────────────────────────────────────── */
+    #pricing { background: var(--sky); }
+
+    .pricing-header { text-align: center; margin-bottom: 56px; }
+
+    .pricing-toggle {
+      display: inline-flex;
+      background: rgba(0,0,0,.07);
+      border-radius: 50px;
+      padding: 4px;
+      margin-bottom: 52px;
+    }
+    .toggle-btn {
+      padding: 8px 24px;
+      border-radius: 50px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background .2s, color .2s;
+    }
+    .toggle-btn.active { background: var(--white); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.10); }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .plan-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 36px 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform .2s;
+    }
+    .plan-card:hover { transform: translateY(-4px); }
+    .plan-card.popular { border: 2px solid var(--teal); }
+
+    .popular-badge {
+      position: absolute;
+      top: -14px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--teal);
+      color: var(--white);
+      font-size: .75rem;
+      font-weight: 700;
+      padding: 4px 18px;
+      border-radius: 50px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .plan-name { font-size: .85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+    .plan-price {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .plan-price sup { font-size: 1.4rem; font-weight: 700; vertical-align: top; margin-top: 8px; }
+    .plan-period { font-size: .85rem; color: var(--muted); margin-bottom: 24px; }
+    .plan-desc { font-size: .9rem; color: var(--muted); margin-bottom: 28px; line-height: 1.5; }
+
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .plan-features li { display: flex; gap: 10px; font-size: .92rem; align-items: flex-start; }
+    .check { color: var(--teal); font-weight: 700; flex-shrink: 0; }
+    .cross { color: #cfd8dc; font-weight: 700; flex-shrink: 0; }
+    .feature-muted { color: var(--muted); }
+
+    .plan-cta { width: 100%; text-align: center; }
+
+    /* ─── Contact ───────────────────────────────────────── */
+    #contact { background: var(--white); }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 72px;
+      align-items: start;
+    }
+
+    .contact-info { padding-top: 8px; }
+    .contact-info .section-sub { margin-bottom: 40px; }
+
+    .contact-items { display: flex; flex-direction: column; gap: 24px; }
+    .contact-item { display: flex; gap: 16px; align-items: flex-start; }
+    .contact-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: var(--sky);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .contact-item strong { display: block; font-weight: 700; font-size: .92rem; margin-bottom: 2px; }
+    .contact-item span   { font-size: .88rem; color: var(--muted); }
+
+    .contact-form {
+      background: var(--sand);
+      border-radius: var(--radius);
+      padding: 40px;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .form-group label { font-size: .85rem; font-weight: 600; color: var(--ink); }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(0,0,0,.1);
+      font-size: .95rem;
+      font-family: inherit;
+      background: var(--white);
+      color: var(--ink);
+      outline: none;
+      transition: border-color .15s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--teal); }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+
+    .form-submit { width: 100%; font-size: 1rem; padding: 16px; }
+
+    /* ─── Footer ────────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,.7);
+      padding: 64px 0 32px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+    .footer-brand .logo { color: var(--white); font-size: 1.6rem; }
+    .footer-brand p { margin-top: 12px; font-size: .88rem; line-height: 1.65; max-width: 260px; }
+    .footer-col h4 { color: var(--white); font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 16px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a { color: rgba(255,255,255,.6); text-decoration: none; font-size: .9rem; transition: color .15s; }
+    .footer-col a:hover { color: var(--white); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.1);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .82rem;
+    }
+    .footer-social { display: flex; gap: 14px; }
+    .social-link {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,.7);
+      text-decoration: none;
+      font-size: .85rem;
+      transition: background .15s, color .15s;
+    }
+    .social-link:hover { background: var(--teal); color: var(--white); }
+
+    /* ─── Responsive ────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .video-grid, .contact-grid, .footer-grid { grid-template-columns: 1fr; }
+      .reviews-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .proof-numbers { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+      .hero-stats { flex-wrap: wrap; gap: 24px; }
+    }
+    @media (max-width: 500px) {
+      .proof-numbers { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="container nav-inner">
+    <a href="#hero" class="logo">Wand<span>r</span></a>
+
+    <ul class="nav-links">
+      <li><a href="#video">How It Works</a></li>
+      <li><a href="#proof">Reviews</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+
+    <div class="nav-cta">
+      <a href="#contact" class="btn btn-secondary" style="padding:10px 22px; font-size:.88rem;">Log In</a>
+      <a href="#pricing" class="btn btn-primary"   style="padding:10px 22px; font-size:.88rem;">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">✈ The smarter way to travel</div>
+      <h1>Discover the world on your <em>own terms.</em></h1>
+      <p>AI-curated itineraries, real-time local tips, and seamless bookings — all in one beautifully simple app.</p>
+      <div class="hero-actions">
+        <a href="#pricing" class="btn btn-primary">Start Free Trial</a>
+        <a href="#video"   class="btn btn-outline">See How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>180+</strong><span>Countries covered</span></div>
+        <div class="hero-stat"><strong>2.4M</strong><span>Happy travellers</span></div>
+        <div class="hero-stat"><strong>4.9★</strong><span>App store rating</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     TRUST BAR
+══════════════════════════════════════════ -->
+<div id="trust">
+  <div class="container">
+    <div class="trust-inner">
+      <span class="trust-label">As seen in</span>
+      <div class="trust-logos">
+        <span class="trust-logo">Forbes</span>
+        <span class="trust-logo">TechCrunch</span>
+        <span class="trust-logo">Condé Nast</span>
+        <span class="trust-logo">TIME</span>
+        <span class="trust-logo">Lonely Planet</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     VIDEO / HOW IT WORKS
+══════════════════════════════════════════ -->
+<section id="video">
+  <div class="container">
+    <div class="video-grid">
+
+      <!-- Video embed (YouTube embed as example) -->
+      <div class="video-frame">
+        <img class="video-thumb"
+             src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80"
+             alt="How Wandr works" />
+        <div class="video-play-overlay" onclick="this.parentElement.innerHTML='<iframe src=\'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1\' allowfullscreen allow=\'autoplay\'></iframe>'">
+          <div class="play-btn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <polygon points="5,3 19,12 5,21" fill="#3a9bb5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature points -->
+      <div>
+        <span class="section-tag">How it works</span>
+        <h2 class="section-title">Travel smarter, not harder.</h2>
+        <p class="section-sub">From inspiration to wheels-down, Wandr handles the complexity so you can focus on the experience.</p>
+
+        <ul class="video-points">
+          <li>
+            <div class="point-icon">🗺️</div>
+            <div class="point-text">
+              <strong>AI-Powered Itineraries</strong>
+              <span>Tell us your vibe, budget, and dates. We'll build a perfect day-by-day plan in seconds.</span>
+            </div>
+          </li>
+          <li>
+            <div class="point-icon coral">⚡</div>
+            <div class="point-text">
+              <strong>Real-Time Local Insights</strong>
+              <span>Live crowd data, weather nudges, and hidden gems curated by locals on the ground.</span>
+            </div>
+          </li>
+          <li>
+            <div class="point-icon gold">🎫</div>
+            <div class="point-text">
+              <strong>One-Tap Booking</strong>
+              <span>Flights, stays, and experiences all booked in a single checkout. No tab juggling.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     SOCIAL PROOF
+══════════════════════════════════════════ -->
+<section id="proof">
+  <div class="container">
+
+    <div class="proof-header">
+      <span class="section-tag">Traveller Stories</span>
+      <h2 class="section-title">Loved by adventurers worldwide.</h2>
+      <p class="section-sub">Real reviews from real explorers — no sponsored posts, no paid testimonials.</p>
+    </div>
+
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p class="review-text">"Wandr turned our chaotic 3-week Southeast Asia trip into the most organised holiday we've ever had. Every restaurant it suggested was a hit."</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">SL</div>
+          <div>
+            <div class="review-name">Sarah L.</div>
+            <div class="review-loc">London, UK · 12 trips</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card featured">
+        <div class="stars">★★★★★</div>
+        <p class="review-text">"I travel for work every week and Wandr has genuinely saved me hours. The local insights feature is unmatched — I found a jazz bar in Tokyo that wasn't on any tourist map."</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">MR</div>
+          <div>
+            <div class="review-name">Marco R.</div>
+            <div class="review-loc">Milan, IT · 47 trips</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <p class="review-text">"As a solo traveller, safety features and real-time updates are everything. Wandr has made me feel confident exploring places I'd never have dared visit alone."</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">AK</div>
+          <div>
+            <div class="review-name">Aiko K.</div>
+            <div class="review-loc">Osaka, JP · 28 trips</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proof-numbers">
+      <div class="proof-num"><strong>2.4M+</strong><span>Active Travellers</span></div>
+      <div class="proof-num"><strong>4.9 / 5</strong><span>Average Rating</span></div>
+      <div class="proof-num"><strong>98%</strong><span>Would Recommend</span></div>
+      <div class="proof-num"><strong>180+</strong><span>Destination Countries</span></div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     PRICING
+══════════════════════════════════════════ -->
+<section id="pricing">
+  <div class="container">
+
+    <div class="pricing-header">
+      <span class="section-tag">Simple Pricing</span>
+      <h2 class="section-title">One plan for every kind of wanderer.</h2>
+      <p class="section-sub">No hidden fees. Cancel any time. Start free for 14 days.</p>
+
+      <div style="display:flex; justify-content:center; margin-top:8px;">
+        <div class="pricing-toggle">
+          <button class="toggle-btn active" id="btn-monthly" onclick="setToggle('monthly')">Monthly</button>
+          <button class="toggle-btn"         id="btn-annual"  onclick="setToggle('annual')">Annual <span style="color:var(--coral);font-size:.78rem;margin-left:4px;">−20%</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pricing-grid">
+
+      <!-- Explorer -->
+      <div class="plan-card">
+        <div class="plan-name">Explorer</div>
+        <div class="plan-price"><sup>$</sup><span class="price-val" data-monthly="0" data-annual="0">0</span></div>
+        <div class="plan-period">Forever free</div>
+        <div class="plan-desc">Perfect for the occasional traveller just getting started with smarter planning.</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> 3 itineraries / month</li>
+          <li><span class="check">✓</span> Basic destination guides</li>
+          <li><span class="check">✓</span> Community tips feed</li>
+          <li><span class="cross">✗</span> <span class="feature-muted">Real-time local insights</span></li>
+          <li><span class="cross">✗</span> <span class="feature-muted">One-tap booking</span></li>
+          <li><span class="cross">✗</span> <span class="feature-muted">Offline maps</span></li>
+        </ul>
+        <a href="#contact" class="btn btn-secondary plan-cta">Get Started Free</a>
+      </div>
+
+      <!-- Nomad (Popular) -->
+      <div class="plan-card popular">
+        <div class="popular-badge">Most Popular</div>
+        <div class="plan-name">Nomad</div>
+        <div class="plan-price"><sup>$</sup><span class="price-val" data-monthly="12" data-annual="10">12</span></div>
+        <div class="plan-period">per month</div>
+        <div class="plan-desc">Built for frequent travellers who want every edge — local intel, instant bookings, and more.</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Unlimited itineraries</li>
+          <li><span class="check">✓</span> Real-time local insights</li>
+          <li><span class="check">✓</span> One-tap booking</li>
+          <li><span class="check">✓</span> Offline maps & guides</li>
+          <li><span class="check">✓</span> Priority support</li>
+          <li><span class="cross">✗</span> <span class="feature-muted">Team collaboration</span></li>
+        </ul>
+        <a href="#contact" class="btn btn-primary plan-cta">Start 14-Day Trial</a>
+      </div>
+
+      <!-- Global -->
+      <div class="plan-card">
+        <div class="plan-name">Global</div>
+        <div class="plan-price"><sup>$</sup><span class="price-val" data-monthly="29" data-annual="23">29</span></div>
+        <div class="plan-period">per month</div>
+        <div class="plan-desc">For teams, travel bloggers, and power users who need everything plus collaborative tools.</div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Everything in Nomad</li>
+          <li><span class="check">✓</span> Team collaboration (5 seats)</li>
+          <li><span class="check">✓</span> Custom brand itineraries</li>
+          <li><span class="check">✓</span> API access</li>
+          <li><span class="check">✓</span> Dedicated account manager</li>
+          <li><span class="check">✓</span> SLA guarantee</li>
+        </ul>
+        <a href="#contact" class="btn btn-secondary plan-cta">Talk to Sales</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     CONTACT
+══════════════════════════════════════════ -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-grid">
+
+      <!-- Left: Info -->
+      <div class="contact-info">
+        <span class="section-tag">Get in Touch</span>
+        <h2 class="section-title">We'd love to hear from you.</h2>
+        <p class="section-sub">Whether you have a question about plans, need a demo, or just want to say hello — our team is here.</p>
+
+        <div class="contact-items">
+          <div class="contact-item">
+            <div class="contact-icon">📧</div>
+            <div>
+              <strong>Email Us</strong>
+              <span>hello@wandr.travel</span>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">💬</div>
+            <div>
+              <strong>Live Chat</strong>
+              <span>Available Mon–Fri, 9am–6pm GMT</span>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🌍</div>
+            <div>
+              <strong>Offices</strong>
+              <span>Singapore · London · New York</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Form -->
+      <form class="contact-form" onsubmit="handleSubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="first">First Name</label>
+            <input id="first" type="text" placeholder="Alex" required />
+          </div>
+          <div class="form-group">
+            <label for="last">Last Name</label>
+            <input id="last" type="text" placeholder="Chen" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input id="email" type="email" placeholder="alex@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="subject">I'm interested in…</label>
+          <select id="subject">
+            <option value="">Select a topic</option>
+            <option>Starting a free trial</option>
+            <option>Upgrading my plan</option>
+            <option>Team / Enterprise pricing</option>
+            <option>Press / Partnership</option>
+            <option>Something else</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" placeholder="Tell us a bit more…"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary form-submit">Send Message ✈</button>
+      </form>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#hero" class="logo">Wand<span>r</span></a>
+        <p>The AI-powered travel companion that makes every journey effortless, personal, and unforgettable.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#video">How It Works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#">Mobile App</a></li>
+          <li><a href="#">API Docs</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Cookie Settings</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Wandr Technologies Pte. Ltd. All rights reserved.</span>
+      <div class="footer-social">
+        <a href="#" class="social-link" title="Twitter">𝕏</a>
+        <a href="#" class="social-link" title="Instagram">▲</a>
+        <a href="#" class="social-link" title="LinkedIn">in</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+  /* Sticky nav shadow */
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').style.boxShadow =
+      window.scrollY > 10 ? '0 2px 20px rgba(0,0,0,.12)' : 'none';
+  });
+
+  /* Pricing toggle */
+  function setToggle(mode) {
+    document.getElementById('btn-monthly').classList.toggle('active', mode === 'monthly');
+    document.getElementById('btn-annual').classList.toggle('active',  mode === 'annual');
+    document.querySelectorAll('.price-val').forEach(el => {
+      el.textContent = el.dataset[mode];
+    });
+  }
+
+  /* Contact form */
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.textContent = '✅ Message Sent!';
+    btn.style.background = '#3a9bb5';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = 'Send Message ✈';
+      btn.style.background = '';
+      btn.disabled = false;
+      e.target.reset();
+    }, 3000);
+  }
+
+  /* Fade-in on scroll (simple intersection observer) */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.review-card, .plan-card, .video-points li, .contact-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity .45s ease, transform .45s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
